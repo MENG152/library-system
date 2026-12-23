@@ -28,12 +28,12 @@ type User struct {
 // Book 图书信息。使用软删除，保证借阅记录可追溯。
 type Book struct {
 	ID        uint           `gorm:"primaryKey" json:"id"`
-	Title     string         `gorm:"size:200;not null;index;uniqueIndex" json:"title"`
+	Title     string         `gorm:"size:200;not null;index" json:"title"` //不能设为唯一索引，软删除后唯一索引依然会起作用
 	Author    string         `gorm:"size:100;not null" json:"author"`
 	Stock     int            `gorm:"not null;default:0" json:"stock"`
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"` //DeletedAt 建议加索引
 }
 
 // BorrowRecord 借阅记录。
@@ -43,8 +43,8 @@ type BorrowRecord struct {
 	BookID   uint       `gorm:"not null;index" json:"book_id"`
 	Status   string     `gorm:"size:20;not null;default:borrowed" json:"status"`
 	BorrowAt time.Time  `json:"borrow_at"`
-	ReturnAt *time.Time `json:"return_at,omitempty"` //归还时间可以为nil
-	User     User       `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	ReturnAt *time.Time `json:"return_at,omitempty"`                     //归还时间可以为nil
+	User     User       `gorm:"foreignKey:UserID" json:"user,omitempty"` //告诉gorm通过UserID关联到User模型的主键
 	Book     Book       `gorm:"foreignKey:BookID" json:"book,omitempty"` //可选字段可加omitempty
 }
 
