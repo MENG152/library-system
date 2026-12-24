@@ -5,6 +5,7 @@ import (
 	"library_system/middleware"
 	"os"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -19,6 +20,15 @@ type Deps struct {
 func Setup(deps Deps) *gin.Engine {
 	jwt_secret := os.Getenv("JWT_SECRET")
 	r := gin.Default()
+
+	r.Use(cors.New(cors.Config{
+		AllowOrigins: []string{ // 允许的请求源
+			"http://localhost:5173", // 前端vite的默认启动地址
+		},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},                   // 允许的请求方法
+		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization"}, // 允许的请求头
+		AllowCredentials: true,
+	}))
 
 	api := r.Group("/api")
 	{
