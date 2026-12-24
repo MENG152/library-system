@@ -83,7 +83,7 @@ func (s *borrowService) Return(userID, bookID uint) error {
 		now := time.Now()
 		record.Status = model.StatusReturned
 		record.ReturnAt = &now
-		if err := tx.Save(record).Error; err != nil {
+		if err := tx.Save(record).Error; err != nil { //最好传指针
 			return err
 		}
 

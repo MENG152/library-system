@@ -27,13 +27,15 @@ type User struct {
 
 // Book 图书信息。使用软删除，保证借阅记录可追溯。
 type Book struct {
-	ID        uint           `gorm:"primaryKey" json:"id"`
-	Title     string         `gorm:"size:200;not null;index" json:"title"` //不能设为唯一索引，软删除后唯一索引依然会起作用
-	Author    string         `gorm:"size:100;not null" json:"author"`
-	Stock     int            `gorm:"not null;default:0" json:"stock"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"` //DeletedAt 建议加索引
+	ID         uint           `gorm:"primaryKey" json:"id"`
+	Title      string         `gorm:"size:200;not null;index" json:"title"` //不能设为唯一索引，软删除后唯一索引依然会起作用
+	Author     string         `gorm:"size:100;not null" json:"author"`
+	Published  string         `gorm:"size:200;not null" json:"published"`
+	Categorise string         `gorm:"size:200;not null" json:"categorise"`
+	Stock      int            `gorm:"not null;default:0" json:"stock"`
+	CreatedAt  time.Time      `json:"created_at"`
+	UpdatedAt  time.Time      `json:"updated_at"`
+	DeletedAt  gorm.DeletedAt `gorm:"index" json:"-"` //DeletedAt 建议加索引
 }
 
 // BorrowRecord 借阅记录。

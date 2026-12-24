@@ -17,9 +17,11 @@ var (
 )
 
 type BookInput struct {
-	Title  string `json:"title"`
-	Author string `json:"author"`
-	Stock  int    `json:"stock"`
+	Title      string `json:"title"`
+	Author     string `json:"author"`
+	Stock      int    `json:"stock"`
+	Published  string `json:"published"`
+	Categorise string `json:"categorise"`
 }
 
 type BookService interface {
@@ -50,10 +52,13 @@ func (s *bookService) Create(input BookInput) (*model.Book, error) {
 	}
 
 	book := &model.Book{
-		Title:  input.Title,
-		Author: input.Author,
-		Stock:  input.Stock,
+		Title:      input.Title,
+		Author:     input.Author,
+		Stock:      input.Stock,
+		Published:  input.Categorise,
+		Categorise: input.Categorise,
 	}
+
 	if err := s.bookRepo.Create(book); err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			return nil, ErrbookExists
@@ -82,6 +87,8 @@ func (s *bookService) Update(id uint, input BookInput) (*model.Book, error) {
 	book.Title = input.Title
 	book.Author = input.Author
 	book.Stock = input.Stock
+	book.Published = input.Published
+	book.Categorise = input.Categorise
 	if err := s.bookRepo.Update(book); err != nil {
 		return nil, err
 	}
