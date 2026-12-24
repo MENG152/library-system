@@ -22,8 +22,8 @@ func AuthMiddleware(secret []byte) gin.HandlerFunc {
 		auth := c.GetHeader("Authorization")
 		if !strings.HasPrefix(auth, "Bearer ") {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"code": 401,
-				"msg":  "未登录",
+				"code":    401,
+				"message": "未登录",
 			})
 			return
 		}
@@ -36,14 +36,14 @@ func AuthMiddleware(secret []byte) gin.HandlerFunc {
 			// 区分过期和其他错误
 			if errors.Is(err, jwt.ErrTokenExpired) {
 				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-					"code": 401,
-					"msg":  "登录已过期，请重新登录",
+					"code":    401,
+					"message": "登录已过期，请重新登录",
 				})
 				return
 			}
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"code": 401,
-				"msg":  "无效的 token",
+				"code":    401,
+				"message": "无效的 token",
 			})
 			return
 		}
@@ -79,8 +79,8 @@ func AdminOnly() gin.HandlerFunc {
 		roleVal, exists := c.Get("role")
 		if !exists {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"code": 401,
-				"msg":  "未登录",
+				"code":    401,
+				"message": "未登录",
 			})
 			return
 		}
@@ -88,16 +88,16 @@ func AdminOnly() gin.HandlerFunc {
 		role, ok := roleVal.(string)
 		if !ok {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
-				"code": 403,
-				"msg":  "格式错误",
+				"code":    403,
+				"message": "格式错误",
 			})
 			return
 		}
 
 		if role != model.RoleAdmin {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
-				"code": 403,
-				"msg":  "无管理员权限",
+				"code":    403,
+				"message": "无管理员权限",
 			})
 			return
 		}
