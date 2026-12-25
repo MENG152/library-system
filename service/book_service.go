@@ -17,11 +17,11 @@ var (
 )
 
 type BookInput struct {
-	Title      string `json:"title"`
-	Author     string `json:"author"`
-	Stock      int    `json:"stock"`
-	Published  string `json:"published"`
-	Categorise string `json:"categorise"`
+	Title    string `json:"title"`
+	Author   string `json:"author"`
+	Stock    int    `json:"stock"`
+	Press    string `json:"press"`
+	Category string `json:"category"`
 }
 
 type BookService interface {
@@ -52,11 +52,11 @@ func (s *bookService) Create(input BookInput) (*model.Book, error) {
 	}
 
 	book := &model.Book{
-		Title:      input.Title,
-		Author:     input.Author,
-		Stock:      input.Stock,
-		Published:  input.Categorise,
-		Categorise: input.Categorise,
+		Title:    input.Title,
+		Author:   input.Author,
+		Stock:    input.Stock,
+		Press:    input.Press,
+		Category: input.Category,
 	}
 
 	if err := s.bookRepo.Create(book); err != nil {
@@ -87,8 +87,8 @@ func (s *bookService) Update(id uint, input BookInput) (*model.Book, error) {
 	book.Title = input.Title
 	book.Author = input.Author
 	book.Stock = input.Stock
-	book.Published = input.Published
-	book.Categorise = input.Categorise
+	book.Press = input.Press
+	book.Category = input.Category
 	if err := s.bookRepo.Update(book); err != nil {
 		return nil, err
 	}
