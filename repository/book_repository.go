@@ -48,7 +48,7 @@ func (r *bookRepository) List(keyword string) ([]model.Book, error) {
 	query := r.db.Order("id DESC")
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		query = query.Where("title LIKE ? OR author LIKE ?", like, like)
+		query = query.Where("title LIKE ? OR author LIKE ? OR category LIKE ?", like, like, like)
 	} else {
 		return nil, errors.New("关键字不能为空")
 	}
