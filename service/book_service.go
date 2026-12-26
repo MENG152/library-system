@@ -9,11 +9,10 @@ import (
 )
 
 var (
-	ErrBookNotFound   = errors.New("图书不存在")
-	ErrbookExists     = errors.New("图书已存在")
-	ErrInvalidStock   = errors.New("库存不能为负数")
-	ErrInvalidBook    = errors.New("书名和作者不能为空")
-	ErrInvalidKeyword = errors.New("关键字不能为空")
+	ErrBookNotFound = errors.New("图书不存在")
+	ErrbookExists   = errors.New("图书已存在")
+	ErrInvalidStock = errors.New("库存不能为负数")
+	ErrInvalidBook  = errors.New("书名和作者不能为空")
 )
 
 type BookInput struct {
@@ -25,7 +24,7 @@ type BookInput struct {
 }
 
 type BookService interface {
-	List(keyword string) ([]model.Book, error)
+	List(keyword string, category string) ([]model.Book, error)
 	Create(input BookInput) (*model.Book, error)
 	Update(id uint, input BookInput) (*model.Book, error)
 	Delete(id uint) error
@@ -39,8 +38,8 @@ func NewBookService(bookRepo repository.BookRepository) BookService {
 	return &bookService{bookRepo: bookRepo}
 }
 
-func (s *bookService) List(keyword string) ([]model.Book, error) {
-	return s.bookRepo.List(keyword)
+func (s *bookService) List(keyword string, category string) ([]model.Book, error) {
+	return s.bookRepo.List(keyword, category)
 }
 
 func (s *bookService) Create(input BookInput) (*model.Book, error) {

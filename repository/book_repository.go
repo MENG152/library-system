@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"errors" //包名一般都是小写
+	//包名一般都是小写
 	"library_system/model"
 
 	"gorm.io/gorm"
@@ -12,7 +12,7 @@ type BookRepository interface {
 	Update(book *model.Book) error
 	Delete(id uint) error
 	FindByID(id uint) (*model.Book, error)
-	List(keyword string) ([]model.Book, error)
+	List(keyword string, category string) ([]model.Book, error)
 }
 
 type bookRepository struct {
@@ -43,14 +43,15 @@ func (r *bookRepository) FindByID(id uint) (*model.Book, error) {
 	return &book, nil
 }
 
-func (r *bookRepository) List(keyword string) ([]model.Book, error) {
+func (r *bookRepository) List(keyword string, category string) ([]model.Book, error) {
 	var books []model.Book
 	query := r.db.Order("id DESC")
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		query = query.Where("title LIKE ? OR author LIKE ? OR category LIKE ?", like, like, like)
-	} else {
-		return nil, errors.New("关键字不能为空")
+		query = query.Where("title LIKE ? OR author LIKE ?", like, like)
+	}
+	if category != "" {
+		query = query.Where("category = ?", category)
 	}
 	if err := query.Find(&books).Error; err != nil {
 		return nil, err

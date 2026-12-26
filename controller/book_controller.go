@@ -20,7 +20,8 @@ func NewBookController(bookService service.BookService) *BookController {
 
 func (ctrl *BookController) List(c *gin.Context) {
 	keyword := c.Query("keyword")
-	books, err := ctrl.bookService.List(keyword)
+	category := c.Query("category")
+	books, err := ctrl.bookService.List(keyword, category)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "查询图书失败"})
 		return
