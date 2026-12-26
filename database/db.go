@@ -1,6 +1,7 @@
 package database
 
 import (
+	"errors"
 	"library_system/model"
 	"os"
 
@@ -9,22 +10,27 @@ import (
 	"gorm.io/gorm"
 )
 
+var (
+	ErrDatabaseFailure = errors.New("数据库连接失败")
+	ErrAdminFailure    = errors.New("初始化管理员失败")
+)
+
 // 创建数据库
 func Init(dsn string) (*gorm.DB, error) {
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
 		TranslateError: true,
 	})
 	if err != nil {
-		panic(err)
+		return nil, ErrDatabaseFailure
 	}
 
 	// 自动迁移，创建/更新表结构（不会删除列）
 	if err := db.AutoMigrate(&model.User{}, &model.Book{}, &model.BorrowRecord{}); err != nil {
-		panic(err)
+		return nil, ErrDatabaseFailure
 	}
 
 	if err := seedAdmin(db); err != nil {
-		return nil, err
+		return nil, ErrAdminFailure
 	}
 
 	return db, nil

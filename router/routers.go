@@ -24,6 +24,7 @@ func Setup(deps Deps) *gin.Engine {
 	r.Use(cors.New(cors.Config{
 		AllowOrigins: []string{ // 允许的请求源
 			"http://localhost:5173", // 前端vite的默认启动地址
+			"http://10.162.74.136:5173",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},                   // 允许的请求方法
 		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization"}, // 允许的请求头
