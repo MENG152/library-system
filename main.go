@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"library_system/controller"
 	"library_system/database"
 	"library_system/repository"
@@ -16,13 +17,15 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("未找到.env,使用系统环境变量")
 	}
-	dsn := os.Getenv("DB_DSN") //data source name
-	jwt_secret := os.Getenv("JWT_SECRET")
-	port := os.Getenv("PORT")
+	dsn := checkEnv("DB_DSN") //data source name
+	jwt_secret := checkEnv("JWT_SECRET")
+	port := checkEnv("PORT")
 
 	db, err := database.Init(dsn)
-	if err != nil {
-		log.Fatalf("数据库连接失败: %v", err)
+	if errors.Is(err, database.ErrDatabaseFailure) {
+		log.Fatalln("连接服务器失败")
+	} else if errors.Is(err, database.ErrAdminFailure) {
+		log.Fatalln("初始化管理员失败")
 	}
 
 	userRepo := repository.NewUserRepository(db)
@@ -47,4 +50,13 @@ func main() {
 	if err := r.Run(":" + port); err != nil {
 		log.Fatalf("服务启动失败: %v", err)
 	}
+}
+
+// os.Getenv 如果环境变量不存在，不会报错，而是直接返回空字符串""。需要验空
+func checkEnv(key string) string {
+	v := os.Getenv(key)
+	if v == "" {
+		log.Fatalf("未设置环境变量%v", key)
+	}
+	return v
 }
