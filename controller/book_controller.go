@@ -83,7 +83,7 @@ func respondBookError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrBookNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"message": err.Error()})
-	case errors.Is(err, service.ErrbookExists):
+	case errors.Is(err, service.ErrBookExists):
 		c.JSON(http.StatusConflict, gin.H{"message": err.Error()})
 	case errors.Is(err, service.ErrInvalidBook), errors.Is(err, service.ErrInvalidStock):
 		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})

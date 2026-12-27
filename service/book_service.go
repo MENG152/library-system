@@ -10,7 +10,7 @@ import (
 
 var (
 	ErrBookNotFound = errors.New("图书不存在")
-	ErrbookExists   = errors.New("图书已存在")
+	ErrBookExists   = errors.New("图书已存在")
 	ErrInvalidStock = errors.New("库存不能为负数")
 	ErrInvalidBook  = errors.New("书名和作者不能为空")
 )
@@ -60,7 +60,7 @@ func (s *bookService) Create(input BookInput) (*model.Book, error) {
 
 	if err := s.bookRepo.Create(book); err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
-			return nil, ErrbookExists
+			return nil, ErrBookExists
 		}
 		return nil, err
 	}

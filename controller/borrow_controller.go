@@ -27,7 +27,10 @@ type returnRequest struct {
 
 func (ctrl *BorrowController) Borrow(c *gin.Context) {
 	//检查用户ID是否正确
-	user_ID := userID(c)
+	user_ID, ok := getUserID(c)
+	if !ok {
+		return
+	}
 	//获取响应体信息
 	var req borrowRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -44,7 +47,10 @@ func (ctrl *BorrowController) Borrow(c *gin.Context) {
 }
 
 func (ctrl *BorrowController) Return(c *gin.Context) {
-	user_ID := userID(c)
+	user_ID, ok := getUserID(c)
+	if !ok {
+		return
+	}
 	var req returnRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "参数错误：" + err.Error()}) //这个err是前端传来的数据错误，可以直接传给前端
@@ -59,7 +65,10 @@ func (ctrl *BorrowController) Return(c *gin.Context) {
 }
 
 func (ctrl *BorrowController) ListMy(c *gin.Context) {
-	user_ID := userID(c)
+	user_ID, ok := getUserID(c)
+	if !ok {
+		return
+	}
 	records, err := ctrl.borrowService.ListMyRecords(user_ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "查询借阅记录失败"})
@@ -84,11 +93,12 @@ func respondBorrowError(c *gin.Context, err error) {
 	}
 }
 
-func userID(c *gin.Context) uint {
+func getUserID(c *gin.Context) (uint, bool) {
 	user, _ := c.Get("user_id")
-	ID, ok := user.(uint)
+	ID, ok := user.(uint) //从接口里取出相应类型的值
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "用户信息错误"})
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "用户信息错误"})
+		return ID, false
 	}
-	return ID
+	return ID, true
 }

@@ -3,7 +3,6 @@ package router
 import (
 	"library_system/controller"
 	"library_system/middleware"
-	"os"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -14,17 +13,19 @@ type Deps struct {
 	AuthCtrl   *controller.AuthController
 	BookCtrl   *controller.BookController
 	BorrowCtrl *controller.BorrowController
+	JWTSecret  []byte
 }
 
 // Setup 注册全部路由。
 func Setup(deps Deps) *gin.Engine {
-	jwt_secret := os.Getenv("JWT_SECRET")
 	r := gin.Default()
 
 	r.Use(cors.New(cors.Config{
 		AllowOrigins: []string{ // 允许的请求源
 			"http://localhost:5173", // 前端vite的默认启动地址
 			"http://10.160.201.210:5173",
+			"http://10.162.74.136:5173",
+			"http://192.168.43.5:5173",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},                   // 允许的请求方法
 		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization"}, // 允许的请求头
@@ -41,7 +42,7 @@ func Setup(deps Deps) *gin.Engine {
 
 		// 登录后可访问的接口
 		protected := api.Group("/")
-		protected.Use(middleware.AuthMiddleware([]byte(jwt_secret))) //Use() 接收的是 gin.HandlerFunc : func(c *gin.Context)
+		protected.Use(middleware.AuthMiddleware(deps.JWTSecret)) //Use() 接收的是 gin.HandlerFunc : func(c *gin.Context)
 		{
 			books := protected.Group("/books")
 			{

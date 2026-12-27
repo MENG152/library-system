@@ -1,3 +1,5 @@
+//读配置、验空属于启动装配层（main）的职责
+
 package main
 
 import (
@@ -44,6 +46,7 @@ func main() {
 		AuthCtrl:   authCtrl,
 		BookCtrl:   bookCtrl,
 		BorrowCtrl: borrowCtrl,
+		JWTSecret:  []byte(jwt_secret),
 	})
 
 	log.Printf("图书馆系统后端服务启动: http://localhost:%s", port)

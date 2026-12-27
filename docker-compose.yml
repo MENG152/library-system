@@ -4,8 +4,8 @@ services:
     container_name: library_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD 必填}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE 必填}
       TZ: Asia/Shanghai
     command:
       - --character-set-server=utf8mb4
@@ -24,7 +24,7 @@ services:
     container_name: library_app
     restart: always
     ports:
-      - "${PORT}:${PORT}"
+      - "${PORT:?PORT 必填}:${PORT:?PORT 必填}"
     env_file:
       - .env
     environment:

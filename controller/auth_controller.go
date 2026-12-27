@@ -18,7 +18,7 @@ func NewAuthController(authService service.AuthService) *AuthController {
 }
 
 type registerRequest struct {
-	Username string `json:"username" binding:"required,min=3,max=50"`
+	Username string `json:"username" binding:"required,min=3,max=50"` //根据字符数算的
 	Password string `json:"password" binding:"required,min=6,max=50"`
 }
 
@@ -72,7 +72,9 @@ func respondAuthError(c *gin.Context, err error) {
 		c.JSON(http.StatusConflict, gin.H{"message": err.Error()})
 	case errors.Is(err, service.ErrInvalidLogin):
 		c.JSON(http.StatusUnauthorized, gin.H{"message": err.Error()})
-	case errors.Is(err, service.ErrInvalidRole):
+	case errors.Is(err, service.ErrUsernameUnavailible):
+		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+	case errors.Is(err, service.ErrPasswordUnavailable):
 		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
 	default:
 		log.Printf("internal error: %v", err)

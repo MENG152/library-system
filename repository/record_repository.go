@@ -11,7 +11,6 @@ type RecordRepository interface {
 	Update(record *model.BorrowRecord) error
 	ListByUser(userID uint) ([]model.BorrowRecord, error)
 	FindActiveByUserAndBook(userID, bookID uint) (*model.BorrowRecord, error)
-	Delete(recordID uint) error
 }
 
 type recordRepository struct {
@@ -39,19 +38,6 @@ func (r *recordRepository) ListByUser(userID uint) ([]model.BorrowRecord, error)
 		Order("id DESC").
 		Find(&records).Error
 	return records, err
-}
-
-func (r *recordRepository) Delete(recordID uint) error {
-	var record model.BorrowRecord
-	err := r.db.Where("id = ?", recordID).First(&record).Error
-	if err != nil {
-		return err
-	}
-	err = r.db.Delete(&model.BorrowRecord{}, recordID).Error
-	if err != nil {
-		return err
-	}
-	return nil
 }
 
 func (r *recordRepository) FindActiveByUserAndBook(userID, bookID uint) (*model.BorrowRecord, error) {

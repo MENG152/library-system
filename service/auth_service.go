@@ -4,7 +4,9 @@ import (
 	"errors"
 	"library_system/model"
 	"library_system/repository"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
@@ -12,9 +14,10 @@ import (
 )
 
 var (
-	ErrUsernameExists = errors.New("用户名已存在")
-	ErrInvalidLogin   = errors.New("用户名或密码错误")
-	ErrInvalidRole    = errors.New("非法角色")
+	ErrUsernameExists      = errors.New("用户名已存在")
+	ErrInvalidLogin        = errors.New("用户名或密码错误")
+	ErrUsernameUnavailible = errors.New("用户名格式不正确")
+	ErrPasswordUnavailable = errors.New("密码格式不正确")
 )
 
 type AuthService interface {
@@ -33,6 +36,17 @@ func NewAuthService(userRepo repository.UserRepository, secret []byte) AuthServi
 
 // 注册 普通注册接口只能创建普通用户，管理员账号只有初始化的那个
 func (s *authService) Register(username string, password string) (*model.User, error) {
+	//用户名要去空格，防止用户复制粘贴时有空格
+	username = strings.TrimSpace(username)
+
+	if utf8.RuneCountInString(username) < 3 {
+		return nil, ErrUsernameUnavailible
+	}
+
+	if len(password) < 6 || len(password) > 72 || strings.TrimSpace(password) == "" {
+		return nil, ErrPasswordUnavailable
+	}
+
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
